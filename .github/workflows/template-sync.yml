@@ -58,16 +58,17 @@ jobs:
         with:
           token: ${{ steps.auth.outputs.token }}
 
-      - name: Ignore workflow files when using fallback token
-        if: ${{ steps.auth.outputs.has_app == 'false' }}
-        run: |
-          echo "" >> .templatesyncignore
-          echo ".github/workflows/*" >> .templatesyncignore
-
       - name: Sync with template repository
         uses: AndreasAugustin/actions-template-sync@v2
+        env:
+          HAS_APP_TOKEN: ${{ steps.auth.outputs.has_app }}
         with:
           target_gh_token: ${{ steps.auth.outputs.token }}
           source_repo_path: ${{ steps.template.outputs.repo }}
           upstream_branch: ${{ steps.template.outputs.branch }}
           pr_labels: template-sync
+          is_allow_hooks: true
+          hooks: |
+            precommit:
+              commands:
+                - if [ "$HAS_APP_TOKEN" = "false" ]; then git restore --source=HEAD --staged --worktree -- .github/workflows && git clean -fd -- .github/workflows; fi
