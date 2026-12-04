@@ -11,19 +11,18 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    env:
+      APP_ID: ${{ secrets.APP_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
 
     steps:
       - name: Generate GitHub App token
         id: app-token
         if: env.APP_ID != '' && env.APP_PRIVATE_KEY != ''
-        env:
-          APP_ID: ${{ secrets.APP_ID }}
-          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
 
       - name: Select active token
         id: auth
